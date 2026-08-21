@@ -35,8 +35,8 @@ class Settings(BaseSettings):
     # Tiered models: a small/fast model for cheap triage tasks (ambiguity
     # classification, summarizing results), a larger model only where it's
     # actually needed (SQL generation, which requires more reasoning).
-    GROQ_TRIAGE_MODEL: str = "llama-3.1-8b-instant"
-    GROQ_SQL_MODEL: str = "llama-3.3-70b-versatile"
+    GROQ_TRIAGE_MODEL: str = "openai/gpt-oss-20b"
+    GROQ_SQL_MODEL: str = "openai/gpt-oss-120b"
     LLM_TEMPERATURE: float = 0.0
     LLM_MAX_TOKENS: int = 1024
     LLM_REQUEST_TIMEOUT_SECONDS: int = 30
