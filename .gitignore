@@ -31,3 +31,6 @@ Thumbs.db
 # Local evaluation artifacts
 backend/evaluation/results/*.csv
 !backend/evaluation/results/.gitkeep
+
+backend/.env
+frontend/.env
