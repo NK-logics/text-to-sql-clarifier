@@ -1,49 +1,31 @@
 services:
-  db:
-    image: postgres:16-alpine
-    container_name: text-to-sql-db
-    environment:
-      POSTGRES_DB: sales_demo
-      POSTGRES_USER: app_owner
-      POSTGRES_PASSWORD: app_owner_password
-    ports:
-      - "5432:5432"
-    volumes:
-      - pgdata:/var/lib/postgresql/data
-      # Runs once, on first container init, in filename order — creates the
-      # schema, seed data, and the read-only role the backend connects as.
-      - ./backend/db/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U app_owner -d sales_demo"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-    restart: unless-stopped
-
   backend:
     build:
       context: ./backend
-      dockerfile: Dockerfile
-    image: text-to-sql-clarifier-backend:latest
+
     container_name: text-to-sql-backend
-    env_file:
-      - ./backend/.env
-    environment:
-      # Overrides whatever's in .env so compose networking (service name
-      # "db", not localhost) is always correct regardless of local dev config.
-      DATABASE_URL: postgresql+asyncpg://sql_readonly:changeme@db:5432/sales_demo
+
     ports:
       - "8000:8000"
-    depends_on:
-      db:
-        condition: service_healthy
-    restart: unless-stopped
-    healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8000/api/v1/health"]
-      interval: 30s
-      timeout: 5s
-      retries: 3
-      start_period: 15s
 
-volumes:
-  pgdata:
+    env_file:
+      - ./backend/.env
+
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_BASE_URL: http://localhost:8000
+        VITE_API_KEY: ${FRONTEND_API_KEY}
+
+    container_name: text-to-sql-frontend
+
+    ports:
+      - "5173:80"
+
+    depends_on:
+      - backend
+
+    restart: unless-stopped
