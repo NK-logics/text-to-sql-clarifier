@@ -16,14 +16,19 @@ services:
   frontend:
     build:
       context: ./frontend
-      args:
-        VITE_API_BASE_URL: http://localhost:8000
-        VITE_API_KEY: ${FRONTEND_API_KEY}
 
     container_name: text-to-sql-frontend
 
     ports:
       - "5173:80"
+
+    environment:
+      BACKEND_API_KEY: ${INTERNAL_API_KEY}
+
+      # Only substitute our explicitly selected variable in
+      # the Nginx template. This preserves nginx variables
+      # such as $host and $remote_addr.
+      NGINX_ENVSUBST_FILTER: BACKEND_API_KEY
 
     depends_on:
       - backend

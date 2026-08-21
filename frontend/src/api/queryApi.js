@@ -1,7 +1,7 @@
 import axios from "axios";
 
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL,
+  baseURL: "/",
 });
 
 export async function submitQuery({
@@ -13,11 +13,6 @@ export async function submitQuery({
     {
       question,
       conversation_id: conversationId,
-    },
-    {
-      headers: {
-        "X-API-Key": import.meta.env.VITE_API_KEY,
-      },
     }
   );
 
