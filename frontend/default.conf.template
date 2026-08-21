@@ -6,11 +6,10 @@ server {
     index index.html;
 
     location /api/ {
-        proxy_pass http://backend:8000;
+        proxy_pass ${BACKEND_URL};
 
         proxy_http_version 1.1;
 
-        # Secret is injected by Nginx on the server side.
         proxy_set_header X-API-Key "${BACKEND_API_KEY}";
 
         proxy_set_header Host $host;
